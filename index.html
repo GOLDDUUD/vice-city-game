@@ -1,1014 +1,135 @@
+// XTECZ HUB
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>GOLDDUUD PRODUCTIONS | Vice City</title>
-
-<style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+// NAVIGATION
+function show(id) {
+  document.querySelectorAll("main section").forEach(s => {
+    s.classList.remove("active");
+  });
+  document.getElementById(id).classList.add("active");
 }
 
-body {
-  overflow: hidden;
-  background: #87b8d0;
-  font-family: Arial, sans-serif;
-  color: white;
-  touch-action: none;
+// 1000 GAMES
+const games = Array.from({length: 1000}, (_, i) => ({
+  name: `Game ${i + 1}`,
+  url: `https://www.google.com/search?q=play+game+${i + 1}`
+}));
+
+function filterGames() {
+  const query = document.getElementById("gameSearch").value.toLowerCase();
+  const results = games.filter(g =>
+    g.name.toLowerCase().includes(query)
+  );
+
+  document.getElementById("gameGrid").innerHTML =
+    results.slice(0, 100).map(g => `
+      <div class="card">
+        <h3>${g.name}</h3>
+        <a href="${g.url}" target="_blank">Play / Find</a>
+      </div>
+    `).join("");
 }
 
-#game {
-  position: fixed;
-  inset: 0;
-}
-
-canvas {
-  display: block;
-}
-
-#hud {
-  position: fixed;
-  top: 18px;
-  left: 18px;
-  z-index: 5;
-  pointer-events: none;
-}
-
-.logo {
-  font-size: 21px;
-  font-weight: 900;
-  letter-spacing: 2px;
-  text-shadow: 2px 3px 5px black;
-}
-
-.subtitle {
-  font-size: 10px;
-  color: #ffda86;
-  letter-spacing: 3px;
-  margin-top: 4px;
-}
-
-#mission {
-  position: fixed;
-  top: 18px;
-  right: 18px;
-  background: #111d;
-  border: 1px solid #ffffff44;
-  border-radius: 10px;
-  padding: 13px 17px;
-  font-size: 12px;
-  z-index: 5;
-  max-width: 190px;
-}
-
-#mission strong {
-  color: #ffcf60;
-  display: block;
-  margin-bottom: 6px;
-}
-
-#status {
-  position: fixed;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #101a;
-  padding: 10px 18px;
-  border-radius: 20px;
-  font-size: 12px;
-  z-index: 5;
-  white-space: nowrap;
-}
-
-#mobile {
-  display: none;
-}
-
-#joystick {
-  position: fixed;
-  bottom: 35px;
-  left: 35px;
-  width: 125px;
-  height: 125px;
-  border-radius: 50%;
-  background: #ffffff24;
-  border: 2px solid #ffffff88;
-  z-index: 10;
-  touch-action: none;
-}
-
-#stick {
-  position: absolute;
-  width: 52px;
-  height: 52px;
-  left: 34px;
-  top: 34px;
-  background: #ffffffbb;
-  border-radius: 50%;
-  box-shadow: 0 2px 10px #0008;
-  pointer-events: none;
-}
-
-.mobileButton {
-  position: fixed;
-  right: 30px;
-  width: 75px;
-  height: 75px;
-  border-radius: 50%;
-  border: 2px solid #ffffff99;
-  background: #172b38bb;
-  color: white;
-  font-weight: bold;
-  font-size: 12px;
-  z-index: 10;
-  touch-action: none;
-}
-
-#jump {
-  bottom: 40px;
-}
-
-#carButton {
-  bottom: 130px;
-  background: #b45a28dd;
-}
-
-#help {
-  position: fixed;
-  bottom: 15px;
-  right: 15px;
-  font-size: 10px;
-  color: #ffffff99;
-  z-index: 4;
-  pointer-events: none;
-}
-
-#loading {
-  position: fixed;
-  inset: 0;
-  background: #101d2b;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  z-index: 30;
-}
-
-#loading h1 {
-  font-size: 30px;
-  letter-spacing: 4px;
-  color: #ffd36a;
-}
-
-#loading p {
-  margin-top: 15px;
-  font-size: 12px;
-  color: #ccc;
-}
-
-#bar {
-  width: 190px;
-  height: 5px;
-  background: #444;
-  margin-top: 25px;
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-#progress {
-  width: 0%;
-  height: 100%;
-  background: #ffcb65;
-}
-
-@media (pointer: coarse), (max-width: 850px) {
-  #mobile {
-    display: block;
-  }
-
-  #help {
-    display: none;
-  }
-
-  #mission {
-    font-size: 10px;
-    max-width: 155px;
-  }
-
-  .logo {
-    font-size: 17px;
-  }
-}
-</style>
-
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
-  }
-}
-</script>
-</head>
-
-<body>
-
-<div id="game"></div>
-
-<div id="loading">
-  <h1>VICE CITY</h1>
-  <p>GOLDDUUD PRODUCTIONS</p>
-  <div id="bar"><div id="progress"></div></div>
-  <p id="loadText">Building the city...</p>
-</div>
-
-<div id="hud">
-  <div class="logo">VICE CITY</div>
-  <div class="subtitle">GOLDDUUD PRODUCTIONS</div>
-</div>
-
-<div id="mission">
-  <strong>MISSION 01</strong>
-  Explore the city.<br>
-  Find the golden marker.
-</div>
-
-<div id="status">Explore Vice City</div>
-
-<div id="mobile">
-  <div id="joystick">
-    <div id="stick"></div>
-  </div>
-
-  <button class="mobileButton" id="carButton">CAR</button>
-  <button class="mobileButton" id="jump">JUMP</button>
-</div>
-
-<div id="help">WASD: MOVE | SPACE: JUMP | E: ENTER / EXIT CAR</div>
-
-<script type="module">
-
-import * as THREE from 'three';
-
-// ====================================
-// VICE CITY - GAME CONFIGURATION
-// ====================================
-
-const container = document.getElementById('game');
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9ac9e5);
-scene.fog = new THREE.Fog(0x9ac9e5, 150, 480);
-
-const camera = new THREE.PerspectiveCamera(
-  70,
-  innerWidth / innerHeight,
-  0.1,
-  700
-);
-
-const renderer = new THREE.WebGLRenderer({
-  antialias: true,
-  powerPreference: 'high-performance'
-});
-
-renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
-
-container.appendChild(renderer.domElement);
-
-// ====================================
-// LIGHTING
-// ====================================
-
-scene.add(new THREE.HemisphereLight(
-  0xbfe5ff,
-  0x59603c,
-  2
-));
-
-const sunlight = new THREE.DirectionalLight(0xffe0ad, 3);
-sunlight.position.set(-100, 150, 80);
-scene.add(sunlight);
-
-// ====================================
-// MATERIALS
-// ====================================
-
-const mat = (color, roughness = 0.85) =>
-  new THREE.MeshStandardMaterial({
-    color,
-    roughness
-  });
-
-const grassMat = mat(0x647c4b);
-const roadMat = mat(0x30343b);
-const sidewalkMat = mat(0xb6b0a0);
-const whiteMat = mat(0xffffff);
-const yellowMat = mat(0xffd04d);
-const palmMat = mat(0x795333);
-const leafMat = mat(0x277447);
-
-// ====================================
-// OBJECT CREATION
-// ====================================
-
-function box(w, h, d, material, x, y, z) {
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
-    material
-  );
-
-  mesh.position.set(x, y, z);
-  scene.add(mesh);
-
-  return mesh;
-}
-
-function cylinder(rt, rb, h, material, x, y, z) {
-  const mesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(rt, rb, h, 8),
-    material
-  );
-
-  mesh.position.set(x, y, z);
-  scene.add(mesh);
-
-  return mesh;
-}
-
-// ====================================
-// WORLD
-// ====================================
-
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(600, 600),
-  grassMat
-);
-
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.15;
-scene.add(ground);
-
-// Main road grid
-
-for (let i = -4; i <= 4; i++) {
-
-  const p = i * 70;
-
-  box(13, 0.12, 600, roadMat, p, 0, 0);
-  box(600, 0.12, 13, roadMat, 0, 0, p);
-
-  // Road markings
-
-  for (let j = -8; j <= 8; j++) {
-    box(0.25, 0.025, 5, yellowMat, p, 0.08, j * 35);
-    box(5, 0.025, 0.25, yellowMat, j * 35, 0.08, p);
-  }
-}
-
-// Sidewalks
-
-for (let i = -4; i <= 4; i++) {
-  const p = i * 70;
-
-  for (const side of [-1, 1]) {
-    box(4, 0.18, 600, sidewalkMat, p + side * 9, 0.02, 0);
-    box(600, 0.18, 4, sidewalkMat, 0, 0.02, p + side * 9);
-  }
-}
-
-// ====================================
-// BUILDINGS
-// ====================================
-
-const buildingColors = [
-  0xe7bda0,
-  0xd9d5c4,
-  0xb6c5d1,
-  0xd8a8a0,
-  0xe9d6a4,
-  0x9cabb0,
-  0xc6b5a2
+// 12 APPS
+const apps = [
+  ["YouTube", "https://youtube.com"],
+  ["Google", "https://google.com"],
+  ["Gmail", "https://gmail.com"],
+  ["Spotify", "https://spotify.com"],
+  ["Discord", "https://discord.com"],
+  ["Canva", "https://canva.com"],
+  ["Wikipedia", "https://wikipedia.org"],
+  ["Scratch", "https://scratch.mit.edu"],
+  ["Twitch", "https://twitch.tv"],
+  ["Reddit", "https://reddit.com"],
+  ["Pinterest", "https://pinterest.com"],
+  ["Khan Academy", "https://khanacademy.org"]
 ];
 
-let buildingCount = 0;
-
-function createBuilding(x, z, w, d, h, color) {
-
-  const building = box(
-    w,
-    h,
-    d,
-    mat(color),
-    x,
-    h / 2,
-    z
-  );
-
-  // Flat rooftop
-
-  box(
-    w + 0.4,
-    0.7,
-    d + 0.4,
-    mat(0x777777),
-    x,
-    h + 0.35,
-    z
-  );
-
-  // Windows on front
-
-  const windowMat = mat(0x31556a, 0.3);
-
-  for (let y = 4; y < h - 2; y += 4) {
-    for (let xx = -w / 2 + 3; xx < w / 2 - 1; xx += 4) {
-
-      box(
-        1.5,
-        1.8,
-        0.12,
-        windowMat,
-        x + xx,
-        y,
-        z + d / 2 + 0.07
-      );
-
-      box(
-        1.5,
-        1.8,
-        0.12,
-        windowMat,
-        x + xx,
-        y,
-        z - d / 2 - 0.07
-      );
-    }
-  }
-
-  buildingCount++;
+function loadApps() {
+  document.getElementById("appGrid").innerHTML =
+    apps.map(a => `
+      <div class="card">
+        <h3>${a[0]}</h3>
+        <a href="${a[1]}" target="_blank">Open</a>
+      </div>
+    `).join("");
 }
 
-let seed = 12345;
+// AI MODELS
+const aiModels = [
+  ["ChatGPT", "https://chatgpt.com"],
+  ["Gemini", "https://gemini.google.com"],
+  ["Claude", "https://claude.ai"],
+  ["DeepSeek", "https://chat.deepseek.com"],
+  ["Copilot", "https://copilot.microsoft.com"],
+  ["Perplexity", "https://perplexity.ai"]
+];
 
-function random() {
-  seed = (seed * 16807) % 2147483647;
-  return (seed - 1) / 2147483646;
+function loadAI() {
+  document.getElementById("aiGrid").innerHTML =
+    aiModels.map(a => `
+      <div class="card">
+        <h3>${a[0]}</h3>
+        <a href="${a[1]}" target="_blank">Launch AI</a>
+      </div>
+    `).join("");
 }
 
-for (let bx = -3; bx <= 3; bx++) {
-  for (let bz = -3; bz <= 3; bz++) {
-
-    const centerX = bx * 70 + 35;
-    const centerZ = bz * 70 + 35;
-
-    for (let a = -1; a <= 1; a += 2) {
-      for (let b = -1; b <= 1; b += 2) {
-
-        const w = 17 + random() * 5;
-        const d = 17 + random() * 5;
-        const h = 14 + random() * 55;
-
-        const x = centerX + a * 13;
-        const z = centerZ + b * 13;
-
-        const color = buildingColors[
-          Math.floor(random() * buildingColors.length)
-        ];
-
-        createBuilding(x, z, w, d, h, color);
-      }
-    }
-  }
+// SEARCH ENGINE
+function searchWeb(query) {
+  if (!query.trim()) return;
+  window.open(
+    "https://www.google.com/search?q=" +
+    encodeURIComponent(query),
+    "_blank"
+  );
 }
 
-// ====================================
-// PALM TREES
-// ====================================
-
-function createPalm(x, z) {
-
-  cylinder(
-    0.35,
-    0.55,
-    9,
-    palmMat,
-    x,
-    4.5,
-    z
-  );
-
-  const leaves = 7;
-
-  for (let i = 0; i < leaves; i++) {
-
-    const angle = i / leaves * Math.PI * 2;
-
-    const leaf = new THREE.Mesh(
-      new THREE.ConeGeometry(0.65, 7, 5),
-      leafMat
-    );
-
-    leaf.position.set(
-      x + Math.sin(angle) * 2.2,
-      8,
-      z + Math.cos(angle) * 2.2
-    );
-
-    leaf.rotation.z = Math.PI / 2.6;
-    leaf.rotation.y = angle;
-
-    scene.add(leaf);
-  }
+// PERSONAL ACCOUNT
+function saveAccount(name) {
+  localStorage.setItem("xteczUser", name);
 }
 
-for (let i = -8; i <= 8; i++) {
-  createPalm(i * 18, -12);
-  createPalm(i * 18, 12);
-  createPalm(-12, i * 18);
-  createPalm(12, i * 18);
+function getAccount() {
+  return localStorage.getItem("xteczUser") || "Guest";
 }
 
-// ====================================
-// PLAYER
-// ====================================
+// CHAT STORAGE
+function sendMessage(message) {
+  if (!message.trim()) return;
 
-const player = new THREE.Group();
-scene.add(player);
+  const chats = JSON.parse(
+    localStorage.getItem("xteczChats") || "[]"
+  );
 
-const skinMat = mat(0xd5a17e);
-const shirtMat = mat(0x253b59);
-const pantsMat = mat(0x252b36);
-const shoeMat = mat(0x171717);
+  chats.push({
+    message,
+    date: new Date().toLocaleString()
+  });
 
-const body = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.65, 0.75, 1.8, 10),
-  shirtMat
-);
-
-body.position.y = 1.65;
-player.add(body);
-
-const head = new THREE.Mesh(
-  new THREE.SphereGeometry(0.48, 12, 10),
-  skinMat
-);
-
-head.position.y = 2.9;
-player.add(head);
-
-const legs = [];
-
-for (let side of [-1, 1]) {
-
-  const leg = new THREE.Mesh(
-    new THREE.BoxGeometry(0.38, 1.1, 0.45),
-    pantsMat
-  );
-
-  leg.position.set(side * 0.28, 0.55, 0);
-  player.add(leg);
-  legs.push(leg);
-
-  const shoe = new THREE.Mesh(
-    new THREE.BoxGeometry(0.42, 0.22, 0.65),
-    shoeMat
-  );
-
-  shoe.position.set(side * 0.28, 0.12, -0.12);
-  player.add(shoe);
+  localStorage.setItem("xteczChats", JSON.stringify(chats));
 }
 
-player.position.set(0, 0, 10);
-
-// ====================================
-// SPORTS CAR
-// ====================================
-
-const car = new THREE.Group();
-scene.add(car);
-
-const carPaint = mat(0xc82e36, 0.3);
-const glass = new THREE.MeshStandardMaterial({
-  color: 0x264b60,
-  roughness: 0.2,
-  metalness: 0.3
-});
-
-box(3.5, 0.9, 6.3, carPaint, 0, 0, 0).parent.remove;
-
-const carBody = new THREE.Mesh(
-  new THREE.BoxGeometry(3.5, 0.9, 6.3),
-  carPaint
-);
-
-carBody.position.y = 0.9;
-car.add(carBody);
-
-const roof = new THREE.Mesh(
-  new THREE.BoxGeometry(2.7, 1.1, 3),
-  glass
-);
-
-roof.position.set(0, 1.8, -0.3);
-car.add(roof);
-
-const wheels = [];
-
-for (let x of [-1.85, 1.85]) {
-  for (let z of [-2, 2]) {
-
-    const wheel = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.65, 0.65, 0.45, 16),
-      mat(0x171717)
-    );
-
-    wheel.rotation.z = Math.PI / 2;
-    wheel.position.set(x, 0.65, z);
-
-    car.add(wheel);
-    wheels.push(wheel);
-  }
+function getChats() {
+  return JSON.parse(
+    localStorage.getItem("xteczChats") || "[]"
+  );
 }
 
-car.position.set(7, 0, 10);
-
-// ====================================
-// MISSION MARKER
-// ====================================
-
-const marker = new THREE.Group();
-scene.add(marker);
-
-const markerRing = new THREE.Mesh(
-  new THREE.TorusGeometry(3, 0.3, 8, 24),
-  new THREE.MeshBasicMaterial({ color: 0xffd13b })
-);
-
-markerRing.rotation.x = Math.PI / 2;
-markerRing.position.y = 0.3;
-marker.add(markerRing);
-
-const markerBeam = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.2, 2.5, 7, 16, 1, true),
-  new THREE.MeshBasicMaterial({
-    color: 0xffd13b,
-    transparent: true,
-    opacity: 0.18,
-    side: THREE.DoubleSide
-  })
-);
-
-markerBeam.position.y = 3.5;
-marker.add(markerBeam);
-
-marker.position.set(120, 0, -100);
-
-// ====================================
-// CONTROLS
-// ====================================
-
-const keys = {};
-
-window.addEventListener('keydown', e => {
-  keys[e.code] = true;
-
-  if (e.code === 'Space') {
-    e.preventDefault();
-    jump();
-  }
-
-  if (e.code === 'KeyE') {
-    toggleCar();
-  }
-});
-
-window.addEventListener('keyup', e => {
-  keys[e.code] = false;
-});
-
-let joyX = 0;
-let joyY = 0;
-let joyActive = false;
-
-const joystick = document.getElementById('joystick');
-const stick = document.getElementById('stick');
-
-function updateJoystick(e) {
-
-  const rect = joystick.getBoundingClientRect();
-
-  let x = e.clientX - (rect.left + rect.width / 2);
-  let y = e.clientY - (rect.top + rect.height / 2);
-
-  const max = 40;
-  const distance = Math.hypot(x, y);
-
-  if (distance > max) {
-    x = x / distance * max;
-    y = y / distance * max;
-  }
-
-  joyX = x / max;
-  joyY = -y / max;
-
-  stick.style.transform = `translate(${x}px, ${y}px)`;
+// SETTINGS
+function setTheme(theme) {
+  document.body.dataset.theme = theme;
+  localStorage.setItem("xteczTheme", theme);
 }
 
-joystick.addEventListener('pointerdown', e => {
-  joyActive = true;
-  joystick.setPointerCapture(e.pointerId);
-  updateJoystick(e);
-});
-
-joystick.addEventListener('pointermove', e => {
-  if (joyActive) updateJoystick(e);
-});
-
-function stopJoystick() {
-  joyActive = false;
-  joyX = 0;
-  joyY = 0;
-  stick.style.transform = 'translate(0px, 0px)';
+function loadSettings() {
+  setTheme(localStorage.getItem("xteczTheme") || "dark");
 }
 
-joystick.addEventListener('pointerup', stopJoystick);
-joystick.addEventListener('pointercancel', stopJoystick);
-
-document.getElementById('jump').addEventListener('pointerdown', e => {
-  e.preventDefault();
-  jump();
-});
-
-document.getElementById('carButton').addEventListener('pointerdown', e => {
-  e.preventDefault();
-  toggleCar();
-});
-
-// ====================================
-// PLAYER AND CAR LOGIC
-// ====================================
-
-let inCar = false;
-let velocityY = 0;
-let grounded = true;
-let jumpTime = 0;
-let carSpeed = 0;
-let carYaw = 0;
-
-function jump() {
-  if (!inCar && grounded) {
-    velocityY = 10;
-    grounded = false;
-  }
-}
-
-function toggleCar() {
-
-  if (!inCar) {
-
-    const distance = player.position.distanceTo(car.position);
-
-    if (distance < 9) {
-      inCar = true;
-      player.visible = false;
-      document.getElementById('status').textContent =
-        'Driving sports car';
-    } else {
-      document.getElementById('status').textContent =
-        'Move closer to the car!';
-    }
-
-  } else {
-
-    inCar = false;
-    player.visible = true;
-
-    player.position.set(
-      car.position.x + 4,
-      0,
-      car.position.z
-    );
-
-    document.getElementById('status').textContent =
-      'Explore Vice City';
-  }
-}
-
-function getInput() {
-
-  let forward = 0;
-  let right = 0;
-
-  if (keys['KeyW'] || keys['ArrowUp']) forward++;
-  if (keys['KeyS'] || keys['ArrowDown']) forward--;
-  if (keys['KeyD'] || keys['ArrowRight']) right++;
-  if (keys['KeyA'] || keys['ArrowLeft']) right--;
-
-  if (Math.abs(joyY) > 0.08) forward = joyY;
-  if (Math.abs(joyX) > 0.08) right = joyX;
-
-  return { forward, right };
-}
-
-const clock = new THREE.Clock();
-
-// ====================================
-// GAME UPDATE
-// ====================================
-
-function update(dt) {
-
-  const input = getInput();
-
-  if (!inCar) {
-
-    const movement = new THREE.Vector3(
-      input.right,
-      0,
-      -input.forward
-    );
-
-    if (movement.length() > 1) movement.normalize();
-
-    const moving = movement.length() > 0.05;
-
-    if (moving) {
-      player.position.x += movement.x * 12 * dt;
-      player.position.z += movement.z * 12 * dt;
-
-      player.rotation.y = Math.atan2(
-        movement.x,
-        -movement.z
-      );
-
-      jumpTime += dt * 12;
-
-      legs[0].rotation.x = Math.sin(jumpTime) * 0.65;
-      legs[1].rotation.x = -Math.sin(jumpTime) * 0.65;
-
-    } else {
-      legs.forEach(l => l.rotation.x *= 0.8);
-    }
-
-    velocityY -= 25 * dt;
-    player.position.y += velocityY * dt;
-
-    if (player.position.y <= 0) {
-      player.position.y = 0;
-      velocityY = 0;
-      grounded = true;
-    }
-
-  } else {
-
-    carSpeed += input.forward * 22 * dt;
-    carSpeed *= Math.pow(0.985, dt * 60);
-
-    carSpeed = THREE.MathUtils.clamp(
-      carSpeed,
-      -12,
-      35
-    );
-
-    if (Math.abs(carSpeed) > 0.4) {
-      carYaw -= input.right * 1.8 * dt *
-        Math.sign(carSpeed);
-    }
-
-    car.rotation.y = carYaw;
-
-    car.position.x += Math.sin(carYaw) * carSpeed * dt;
-    car.position.z -= Math.cos(carYaw) * carSpeed * dt;
-
-    wheels.forEach(w => {
-      w.rotation.x += carSpeed * dt;
-    });
-  }
-
-  // Keep the player and vehicle in the playable area
-
-  if (inCar) {
-    car.position.x = THREE.MathUtils.clamp(car.position.x, -290, 290);
-    car.position.z = THREE.MathUtils.clamp(car.position.z, -290, 290);
-  } else {
-    player.position.x = THREE.MathUtils.clamp(player.position.x, -290, 290);
-    player.position.z = THREE.MathUtils.clamp(player.position.z, -290, 290);
-  }
-
-  // Mission marker
-
-  marker.rotation.y += dt * 0.7;
-  marker.position.y = Math.sin(performance.now() * 0.002) * 0.3;
-
-  const activePosition = inCar ? car.position : player.position;
-
-  const distance = activePosition.distanceTo(
-    new THREE.Vector3(120, 0, -100)
-  );
-
-  if (distance < 9) {
-    document.getElementById('mission').innerHTML =
-      '<strong>MISSION COMPLETE!</strong> You reached the destination.';
-
-    document.getElementById('status').textContent =
-      'MISSION COMPLETED!';
-  }
-}
-
-// ====================================
-// CAMERA
-// ====================================
-
-const cameraTarget = new THREE.Vector3();
-
-function updateCamera(dt) {
-
-  const target = inCar ? car : player;
-
-  const yaw = inCar ? carYaw : player.rotation.y;
-
-  const distance = inCar ? 15 : 11;
-  const height = inCar ? 8 : 7;
-
-  const desired = new THREE.Vector3(
-    target.position.x + Math.sin(yaw) * distance,
-    target.position.y + height,
-    target.position.z + Math.cos(yaw) * distance
-  );
-
-  camera.position.lerp(
-    desired,
-    1 - Math.pow(0.001, dt)
-  );
-
-  cameraTarget.set(
-    target.position.x,
-    target.position.y + 1.5,
-    target.position.z
-  );
-
-  camera.lookAt(cameraTarget);
-}
-
-// ====================================
 // STARTUP
-// ====================================
-
-function animate() {
-
-  requestAnimationFrame(animate);
-
-  const dt = Math.min(clock.getDelta(), 0.04);
-
-  update(dt);
-  updateCamera(dt);
-
-  renderer.render(scene, camera);
-}
-
-window.addEventListener('resize', () => {
-
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+document.addEventListener("DOMContentLoaded", () => {
+  filterGames();
+  loadApps();
+  loadAI();
+  loadSettings();
 });
-
-// Loading screen
-
-let progress = 0;
-
-const loadingInterval = setInterval(() => {
-
-  progress += 10;
-
-  document.getElementById('progress').style.width =
-    progress + '%';
-
-  if (progress >= 100) {
-
-    clearInterval(loadingInterval);
-
-    document.getElementById('loadText').textContent =
-      'Welcome to Vice City!';
-
-    setTimeout(() => {
-      document.getElementById('loading').style.display = 'none';
-      animate();
-    }, 500);
-  }
-
-}, 100);
-
-</script>
-</body>
-</html>
